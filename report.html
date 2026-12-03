@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Export Report | FaceAI</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Poppins', sans-serif;
+    background: linear-gradient(135deg, #0f172a, #1e293b, #0f3460);
+    color:white;
+    min-height:100vh;
+    padding:20px;
+}
+
+.top-bar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+    margin-bottom:30px;
+}
+
+.back-btn{
+    padding:10px 20px;
+    border:none;
+    border-radius:25px;
+    background:white;
+    color:black;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.page-title{
+    font-size:30px;
+    font-weight:700;
+}
+
+.report-container{
+    max-width:900px;
+    margin:auto;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(14px);
+    border-radius:24px;
+    padding:30px;
+    box-shadow:0 15px 35px rgba(0,0,0,0.25);
+}
+
+.report-box{
+    background: rgba(255,255,255,0.06);
+    padding:20px;
+    border-radius:18px;
+    margin-bottom:20px;
+}
+
+.report-box h2{
+    margin-bottom:15px;
+}
+
+.report-box p{
+    margin:10px 0;
+    line-height:1.6;
+}
+
+.button-group{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:15px;
+    margin-top:25px;
+}
+
+button{
+    padding:12px 24px;
+    border:none;
+    border-radius:30px;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+.pdf-btn{
+    background:#ff4d4d;
+    color:white;
+}
+
+.csv-btn{
+    background:#00d4ff;
+    color:black;
+}
+
+.footer-note{
+    margin-top:20px;
+    text-align:center;
+    font-size:14px;
+    opacity:0.8;
+}
+</style>
+</head>
+
+<body>
+
+<div class="top-bar">
+
+    <button class="back-btn" onclick="goBack()">
+        ⬅ Back
+    </button>
+
+    <div class="page-title">
+        📄 Export Report
+    </div>
+
+    <div></div>
+
+</div>
+
+<div class="report-container">
+
+    <div class="report-box">
+
+        <h2>Project Report Summary</h2>
+
+        <p><strong>Project Name:</strong> Face Emotion & Age Detection System</p>
+
+        <p><strong>Technology Used:</strong> HTML, CSS, JavaScript, Face-api.js</p>
+
+        <p><strong>Main Features:</strong> Live Detection, Upload Detection, History Tracking, Dashboard Analytics, Feedback System</p>
+
+        <p><strong>Total Detection Records:</strong> <span id="totalRecords">0</span></p>
+
+    </div>
+
+    <div class="button-group">
+
+        <button class="pdf-btn" onclick="downloadPDF()">
+            Download PDF
+        </button>
+
+        <button class="csv-btn" onclick="downloadCSV()">
+            Download CSV
+        </button>
+
+    </div>
+
+</div>
+
+<div class="footer-note">
+    Final Year Project Smart Report Export System
+</div>
+
+<script>
+
+function loadReportData(){
+
+    let history =
+        JSON.parse(localStorage.getItem("faceHistory")) || [];
+
+    document.getElementById("totalRecords").innerText =
+        history.length;
+}
+
+function downloadPDF(){
+
+    alert("PDF Export Feature Activated");
+
+    window.print();
+}
+
+function downloadCSV(){
+
+    let history =
+        JSON.parse(localStorage.getItem("faceHistory")) || [];
+
+    if(history.length === 0){
+        alert("No data available for CSV export");
+        return;
+    }
+
+    let csv =
+        "Age,Gender,Emotion,Date & Time\n";
+
+    history.forEach(item => {
+        csv += `${item.age},${item.gender},${item.emotion},${item.time}\n`;
+    });
+
+    const blob =
+        new Blob([csv], { type: "text/csv" });
+
+    const url =
+        window.URL.createObjectURL(blob);
+
+    const a =
+        document.createElement("a");
+
+    a.href = url;
+    a.download = "FaceAI_Report.csv";
+    a.click();
+
+    window.URL.revokeObjectURL(url);
+}
+
+function goBack(){
+    window.location.href = "front.html";
+}
+
+loadReportData();
+
+</script>
+
+</body>
+</html>

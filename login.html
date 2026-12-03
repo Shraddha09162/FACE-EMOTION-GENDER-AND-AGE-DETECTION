@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login | FaceAI</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Poppins', sans-serif;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background: linear-gradient(135deg, #0f172a, #1d3557, #0b2545);
+    padding:20px;
+}
+
+.login-container{
+    width:100%;
+    max-width:420px;
+}
+
+.login-box{
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(14px);
+    border-radius:24px;
+    padding:35px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.35);
+    text-align:center;
+    color:white;
+}
+
+h2{
+    margin-bottom:20px;
+}
+
+input{
+    width:100%;
+    padding:14px;
+    margin-bottom:15px;
+    border:none;
+    border-radius:12px;
+    outline:none;
+    font-size:15px;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:30px;
+    background:#00d4ff;
+    font-weight:bold;
+    cursor:pointer;
+    margin-top:10px;
+}
+
+button:hover{
+    opacity:0.9;
+}
+
+.extra-options{
+    margin-top:20px;
+}
+
+.extra-options span{
+    color:#00d4ff;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <div class="login-box">
+
+        <h2>🔐 Login</h2>
+
+        <input 
+            type="text" 
+            id="username" 
+            placeholder="Enter Username"
+        >
+
+        <input 
+            type="password" 
+            id="password" 
+            placeholder="Enter Password"
+        >
+
+        <button onclick="loginUser()">Login</button>
+
+        <div class="extra-options">
+            New User?
+            <span onclick="registerUser()">Register Here</span>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+/* ================= LOGIN ================= */
+
+function loginUser() {
+
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value.trim();
+
+    if (!username || !password) {
+        alert("Please fill all fields");
+        return;
+    }
+
+    fetch("http://localhost:5000/login", {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+            username: username,
+            password: password
+        })
+
+    })
+
+    .then(async (res) => {
+
+        const text = await res.text();
+
+        if (!res.ok) {
+            throw new Error(text);
+        }
+
+        return JSON.parse(text);
+    })
+
+    .then((data) => {
+
+        // ✅ SAVE USER
+        localStorage.setItem("user", JSON.stringify(data));
+
+        alert("Login Successful");
+
+        window.location.href = "front.html";
+    })
+
+    .catch((err) => {
+
+        console.log(err);
+
+        alert(err.message || "Login Failed");
+    });
+}
+
+/* ================= REGISTER PAGE ================= */
+
+function registerUser(){
+
+    window.location.href = "register.html";
+}
+
+</script>
+
+</body>
+</html>

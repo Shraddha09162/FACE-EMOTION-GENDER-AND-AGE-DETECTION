@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Detection | FaceAI</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<script defer src="face-api.min.js"></script>
+<script defer src="script.js"></script>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Poppins', sans-serif;
+    background: linear-gradient(135deg, #0f172a, #1d3557, #0b2545);
+    color:white;
+    min-height:100vh;
+    text-align:center;
+    padding:20px;
+}
+
+.top-bar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+    margin-bottom:20px;
+}
+
+.back-btn{
+    padding:10px 20px;
+    border:none;
+    border-radius:25px;
+    cursor:pointer;
+    background:white;
+    color:black;
+    font-weight:600;
+}
+
+.page-title{
+    font-size:32px;
+    font-weight:700;
+}
+
+.container{
+    margin-top:20px;
+}
+
+.video-box{
+    position:relative;
+    display:inline-block;
+    border-radius:24px;
+    overflow:hidden;
+    box-shadow:0 15px 40px rgba(0,0,0,0.35);
+}
+
+video{
+    width:100%;
+    max-width:800px;
+    border-radius:24px;
+    display:block;
+}
+
+canvas{
+    position:absolute;
+    top:0;
+    left:0;
+}
+
+.controls{
+    margin-top:30px;
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:15px;
+}
+
+button{
+    padding:12px 24px;
+    border:none;
+    border-radius:30px;
+    cursor:pointer;
+    font-size:15px;
+    font-weight:600;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+.primary-btn{
+    background:#00d4ff;
+    color:black;
+}
+
+.danger-btn{
+    background:#ff4d4d;
+    color:white;
+}
+
+.result-box{
+    margin:35px auto 0;
+    width:100%;
+    max-width:420px;
+    padding:25px;
+    border-radius:22px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(14px);
+    box-shadow:0 15px 35px rgba(0,0,0,0.25);
+}
+
+.result-box h2{
+    margin-bottom:18px;
+    font-size:24px;
+}
+
+.result-box p{
+    font-size:16px;
+    margin:12px 0;
+    padding:10px;
+    border-radius:12px;
+    background: rgba(255,255,255,0.06);
+}
+
+.loader{
+    margin-top:20px;
+    font-size:14px;
+    opacity:0.85;
+}
+
+@media(max-width:768px){
+
+    .page-title{
+        font-size:24px;
+    }
+
+    .top-bar{
+        justify-content:center;
+    }
+
+    .result-box{
+        padding:20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="top-bar">
+    <button class="back-btn" onclick="goBack()">⬅ Back</button>
+    <div class="page-title">📷 Live Face Detection</div>
+    <div></div>
+</div>
+
+<div class="container">
+
+    <div class="video-box">
+        <video id="video" autoplay muted></video>
+    </div>
+
+    <div class="controls">
+        <button class="primary-btn" onclick="showFinalResult()">
+            Show Final Result
+        </button>
+
+        <button class="danger-btn" onclick="startAgain()">
+            Detect Again
+        </button>
+    </div>
+
+    <div class="loader">
+        AI is analyzing face expressions in real-time...
+    </div>
+
+    <div class="result-box" id="resultBox">
+        <h2>Detection Result</h2>
+
+        <p id="age">Age: --</p>
+        <p id="gender">Gender: --</p>
+        <p id="emotion">Emotion: --</p>
+    </div>
+
+</div>
+
+<script>
+function goBack(){
+    window.location.href = "front.html";
+}
+</script>
+
+</body>
+</html>

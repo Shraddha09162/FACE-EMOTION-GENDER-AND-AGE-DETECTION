@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FaceAI Dashboard</title>
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #0f172a, #0f3460, #16213e);
+    color: white;
+    min-height: 100vh;
+}
+
+/* NAVBAR */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 50px;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(15px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    position: sticky;
+    top: 0;
+    z-index: 999;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: 700;
+    color: #00e5ff;
+}
+
+.nav-right button {
+    margin-left: 12px;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.login-btn {
+    background: #00d4ff;
+    color: black;
+}
+
+.logout-btn {
+    background: #ff4d4d;
+    color: white;
+}
+
+.nav-right button:hover {
+    transform: scale(1.05);
+}
+
+/* HERO SECTION */
+.header {
+    text-align: center;
+    padding: 70px 20px 30px;
+}
+
+.header h1 {
+    font-size: 48px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.header p {
+    font-size: 18px;
+    opacity: 0.85;
+    max-width: 700px;
+    margin: auto;
+}
+
+/* STATS */
+.stats {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin: 40px 20px;
+}
+
+.stat-box {
+    width: 220px;
+    padding: 25px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(10px);
+    text-align: center;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+}
+
+.stat-box h2 {
+    color: #00e5ff;
+    font-size: 32px;
+}
+
+.stat-box p {
+    margin-top: 10px;
+    font-size: 15px;
+    opacity: 0.8;
+}
+
+/* FEATURE CARDS */
+.container {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 28px;
+    padding: 30px;
+}
+
+.card {
+    width: 280px;
+    min-height: 220px;
+    border-radius: 22px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 12px 35px rgba(0,0,0,0.35);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: 0.35s;
+    padding: 20px;
+    text-align: center;
+}
+
+.card:hover {
+    transform: translateY(-10px) scale(1.03);
+    background: rgba(255,255,255,0.15);
+}
+
+.card span {
+    font-size: 42px;
+}
+
+.card h2 {
+    margin: 14px 0 8px;
+    font-size: 24px;
+}
+
+.card p {
+    font-size: 14px;
+    opacity: 0.85;
+}
+
+/* ABOUT SECTION */
+.about {
+    padding: 70px 20px;
+    text-align: center;
+}
+
+.about h2 {
+    font-size: 36px;
+    margin-bottom: 20px;
+}
+
+.about p {
+    max-width: 850px;
+    margin: auto;
+    line-height: 1.8;
+    opacity: 0.85;
+    font-size: 16px;
+}
+
+/* FEEDBACK */
+.feedback {
+    text-align: center;
+    padding: 50px 20px;
+}
+
+.feedback textarea {
+    width: 90%;
+    max-width: 600px;
+    height: 140px;
+    border: none;
+    border-radius: 18px;
+    padding: 20px;
+    font-size: 15px;
+    resize: none;
+    outline: none;
+}
+
+.feedback button {
+    margin-top: 20px;
+    padding: 12px 30px;
+    border: none;
+    border-radius: 25px;
+    background: #00d4ff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* FOOTER */
+.footer {
+    margin-top: 50px;
+    text-align: center;
+    padding: 25px;
+    background: rgba(255,255,255,0.05);
+    font-size: 14px;
+    opacity: 0.8;
+}
+
+/* RESPONSIVE */
+@media(max-width: 768px) {
+    .navbar {
+        flex-direction: column;
+        gap: 15px;
+        padding: 20px;
+    }
+
+    .header h1 {
+        font-size: 34px;
+    }
+
+    .header p {
+        font-size: 15px;
+    }
+
+    .about h2 {
+        font-size: 28px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div class="logo">🤖 FaceAI</div>
+
+    <div class="nav-right">
+        <button class="login-btn" onclick="goToLogin()">Login</button>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+</div>
+
+<!-- HERO -->
+<div class="header">
+    <h1>Face Emotion & Age Detection</h1>
+    <p>
+        AI-powered real-time face analysis system using advanced face detection,
+        emotion recognition, age estimation, and smart dashboard analytics.
+    </p>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+    <div class="stat-box">
+        <h2>95%</h2>
+        <p>Detection Accuracy</p>
+    </div>
+
+    <div class="stat-box">
+        <h2>24/7</h2>
+        <p>Real-time Monitoring</p>
+    </div>
+
+    <div class="stat-box">
+        <h2>1000+</h2>
+        <p>Faces Analyzed</p>
+    </div>
+</div>
+
+<!-- FEATURE CARDS -->
+<div class="container">
+
+    <div class="card" onclick="openPage('index.html')">
+        <span>📷</span>
+        <h2>Live Detection</h2>
+        <p>Real-time emotion, age & gender detection using live camera.</p>
+    </div>
+
+    <div class="card" onclick="openPage('upload.html')">
+        <span>🖼️</span>
+        <h2>Upload Image</h2>
+        <p>Analyze face emotion, age and gender from uploaded image.</p>
+    </div>
+
+    <div class="card" onclick="openPage('history.html')">
+        <span>📊</span>
+        <h2>History</h2>
+        <p>Track and manage all previous face detection results.</p>
+    </div>
+    <div class="card" onclick="openPage('dashboard.html')">
+    <span>📈</span>
+    <h2>Dashboard</h2>
+    <p>View analytics, emotion graphs and detection statistics.</p>
+</div>
+<div class="card" onclick="openPage('feedback-form.html')">
+    <span>💬</span>
+    <h2>Give Feedback</h2>
+</div>
+
+<div class="card" onclick="openPage('feedback.html')">
+    <span>🛠️</span>
+    <h2>Admin Panel</h2>
+</div>
+
+<div class="card" onclick="openPage('report.html')">
+    <span>📄</span>
+    <h2>Export Report</h2>
+    <p>Download PDF and CSV reports of detection history.</p>
+</div>
+</div>
+
+</div>
+
+<!-- ABOUT -->
+<div class="about">
+    <h2>About Project</h2>
+    <p>
+        This Final Year Project is based on Artificial Intelligence and Face Recognition.
+        It detects facial emotions, estimates age, identifies gender, and stores results
+        for dashboard analysis. The system improves real-time monitoring using face-api.js
+        and modern responsive UI for a professional application experience.
+    </p>
+</div>
+
+<!-- FEEDBACK -->
+<div class="feedback">
+    <h2>Feedback</h2>
+    <br>
+    <textarea id="feedbackText" placeholder="Write your feedback here..."></textarea>
+    <br>
+    <button onclick="submitFeedback()">Submit Feedback</button>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+    © 2026 FaceAI Final Year Project | Developed for Smart Face Emotion Detection System
+</div>
+
+<script>
+function openPage(page) {
+    window.location.href = page;
+}
+
+function goToLogin() {
+    window.location.href = "login.html";
+}
+
+function logout() {
+    alert("Logged out successfully!");
+    window.location.href = "login.html";
+}
+function submitFeedback() {
+
+    const user = JSON.parse(localStorage.getItem("user"));
+    const feedback = document.getElementById("feedbackText").value.trim();
+
+    if (!feedback) {
+        alert("Please write feedback first");
+        return;
+    }
+
+    fetch("http://localhost:5000/saveFeedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            user_id: user.id,
+            message: feedback,
+            rating: 5
+        })
+    })
+    .then(res => res.text())
+    .then(msg => {
+        alert(msg);
+        document.getElementById("feedbackText").value = "";
+        window.location.href = "feedback.html";
+    });
+}
+
+</script>
+
+</body>
+</html>

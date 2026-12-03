@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Feedback | Faemoage</title>
+
+<style>
+body{
+    font-family: Arial;
+    background: #0f172a;
+    color:white;
+    margin:0;
+}
+
+.top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:20px;
+    background:#111827;
+}
+
+button{
+    padding:10px 20px;
+    border:none;
+    border-radius:20px;
+    cursor:pointer;
+}
+
+.clear{
+    background:red;
+    color:white;
+}
+
+.back{
+    background:#00d4ff;
+}
+
+.card{
+    background: rgba(255,255,255,0.1);
+    margin:10px auto;
+    padding:15px;
+    border-radius:10px;
+    width:80%;
+}
+
+h3{
+    margin:5px 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="top">
+<button class="back" onclick="goBack()">⬅ Back</button>
+<h2>Admin Feedback Panel</h2>
+<button class="clear" onclick="clearFeedback()">Clear All</button>
+</div>
+
+<div id="container"></div>
+
+<script>
+
+// ✅ Load feedback from MySQL backend
+function loadFeedback(){
+
+    const user = localStorage.getItem("faceAIUser");
+
+    // 🔒 Admin check
+    if(user !== "admin"){
+        document.body.innerHTML = "<h2 style='text-align:center;margin-top:50px;'>Access Denied</h2>";
+        return;
+    }
+
+    fetch("http://localhost:5000/getFeedback")
+    .then(res => res.json())
+    .then(data => {
+
+        const container = document.getElementById("container");
+        container.innerHTML = "";
+
+        if(data.length === 0){
+            container.innerHTML = "<p style='text-align:center;'>No feedback available</p>";
+            return;
+        }
+
+        data.reverse().forEach(f => {
+
+            container.innerHTML += `
+                <div class="card">
+                    <h3>⭐ Rating: ${f.rating}</h3>
+                    <p>${f.message}</p>
+                    <small>${f.created_at}</small>
+                </div>
+            `;
+        });
+
+    })
+    .catch(err => {
+        console.log(err);
+        alert("Error loading feedback");
+    });
+}
+
+// ❌ Clear all feedback (optional backend required)
+function clearFeedback(){
+
+    if(confirm("Delete all feedback?")){
+
+        fetch("http://localhost:5000/deleteAllFeedback", {
+            method: "DELETE"
+        })
+        .then(res => res.text())
+        .then(data => {
+            alert(data);
+            loadFeedback();
+        })
+        .catch(err => {
+            console.log(err);
+            alert("Error deleting feedback");
+        });
+
+    }
+}
+
+// 🔙 Back button
+function goBack(){
+    window.location.href="front.html";
+}
+
+// Load on page open
+loadFeedback();
+
+</script>
+
+</body>
+</html>

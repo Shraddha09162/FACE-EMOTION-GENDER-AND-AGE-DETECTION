@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upload Image Detection | FaceAI</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<script defer src="face-api.min.js"></script>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Poppins', sans-serif;
+    background: linear-gradient(135deg, #0f172a, #14532d, #064e3b);
+    color:white;
+    min-height:100vh;
+    text-align:center;
+    padding:20px;
+}
+
+.top-bar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+}
+
+.back-btn{
+    padding:10px 20px;
+    border:none;
+    border-radius:25px;
+    background:white;
+    color:black;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.page-title{
+    font-size:30px;
+    font-weight:700;
+}
+
+.container{
+    margin-top:20px;
+}
+
+.upload-box{
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(14px);
+    border-radius:24px;
+    padding:30px;
+    display:inline-block;
+    width:100%;
+    max-width:700px;
+}
+
+input[type="file"]{
+    margin:20px 0;
+    padding:10px;
+    background:white;
+    border-radius:12px;
+    width:100%;
+    color:black;
+}
+
+.buttons{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    margin-top:15px;
+}
+
+button{
+    padding:12px 24px;
+    border:none;
+    border-radius:30px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.show-btn{
+    background:white;
+    color:black;
+}
+
+.detect-btn{
+    background:#00ffcc;
+    color:black;
+}
+
+canvas{
+    margin-top:25px;
+    max-width:100%;
+    border-radius:18px;
+}
+
+.result-box{
+    margin:30px auto 0;
+    max-width:450px;
+    padding:25px;
+    border-radius:20px;
+    background: rgba(255,255,255,0.08);
+}
+</style>
+</head>
+
+<body>
+
+<div class="top-bar">
+    <button class="back-btn" onclick="goBack()">⬅ Back</button>
+    <div class="page-title">🖼️ Upload Face Detection</div>
+    <div></div>
+</div>
+
+<div class="container">
+
+    <div class="upload-box">
+
+        <h2>Upload Image for Detection</h2>
+
+        <input type="file" id="imageUpload" accept="image/*">
+
+        <div class="buttons">
+            <button class="show-btn" onclick="loadImage()">Show Image</button>
+            <button class="detect-btn" onclick="detectFace()">Detect Face</button>
+        </div>
+
+        <canvas id="canvas"></canvas>
+
+    </div>
+
+    <div class="result-box">
+        <h2>Result</h2>
+        <p id="age">Age: --</p>
+        <p id="gender">Gender: --</p>
+        <p id="emotion">Emotion: --</p>
+    </div>
+
+</div>
+
+<script>
+
+const imageUpload = document.getElementById("imageUpload");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let image = new Image();
+let modelsLoaded = false;
+
+/* LOAD MODELS */
+async function loadModels() {
+    try {
+        await Promise.all([
+            faceapi.nets.tinyFaceDetector.loadFromUri("models"),
+            faceapi.nets.faceLandmark68Net.loadFromUri("models"),
+            faceapi.nets.faceExpressionNet.loadFromUri("models"),
+            faceapi.nets.ageGenderNet.loadFromUri("models"),
+        ]);
+
+        modelsLoaded = true;
+        console.log("Models Loaded ✅");
+
+    } catch (err) {
+        console.log(err);
+        alert("Model loading failed ❌");
+    }
+}
+
+window.onload = loadModels;
+
+/* SHOW IMAGE */
+function loadImage() {
+
+    const file = imageUpload.files[0];
+
+    if (!file) {
+        alert("Please select image first");
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+
+        image = new Image();
+
+        image.onload = function() {
+            canvas.width = image.width;
+            canvas.height = image.height;
+            ctx.drawImage(image, 0, 0);
+        };
+
+        image.src = e.target.result;
+    };
+
+    reader.readAsDataURL(file);
+}
+
+/* DETECT FACE */
+async function detectFace() {
+
+    if (!modelsLoaded) {
+        alert("Models loading...");
+        return;
+    }
+
+    if (!image.src) {
+        alert("Upload image first");
+        return;
+    }
+
+    const detections = await faceapi
+        .detectAllFaces(image, new faceapi.TinyFaceDetectorOptions())
+        .withFaceLandmarks()
+        .withFaceExpressions()
+        .withAgeAndGender();
+
+    if (!detections.length) {
+        alert("No face detected");
+        return;
+    }
+
+    ctx.drawImage(image, 0, 0);
+
+    detections.forEach(d => {
+
+        const box = d.detection.box;
+
+        ctx.strokeStyle = "red";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(box.x, box.y, box.width, box.height);
+
+        const age = Math.round(d.age);
+        const gender = d.gender;
+
+        const emotion = Object.entries(d.expressions)
+            .reduce((a,b)=>a[1]>b[1]?a:b)[0];
+
+        document.getElementById("age").innerText = "Age: " + age;
+        document.getElementById("gender").innerText = "Gender: " + gender;
+        document.getElementById("emotion").innerText = "Emotion: " + emotion;
+
+        saveUploadResult(age, gender, emotion);
+    });
+}
+
+/* SAVE TO MYSQL */
+function saveUploadResult(age, gender, emotion) {
+
+    const user = JSON.parse(localStorage.getItem("user"));
+
+    if (!user) return;
+
+    fetch("http://localhost:5000/saveHistory", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({
+            user_id: user.id,
+            age,
+            gender,
+            emotion
+        })
+    });
+}
+
+function goBack(){
+    window.location.href = "front.html";
+}
+
+</script>
+
+</body>
+</html>
